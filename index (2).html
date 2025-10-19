@@ -1,0 +1,93 @@
+<!--
+  Harshika Food Corner
+  Fully working version with order + payment (Razorpay) and Netlify backend
+  Save as: index.html
+  Instructions:
+    1. Replace YOUR_RAZORPAY_KEY_ID with your Razorpay Key ID
+    2. Upload all files (index.html, style.css, images/) to GitHub repo
+    3. Enable GitHub Pages: main branch, / (root)
+    4. Wait 1-2 min → Live at https://username.github.io/reponame
+    5. Orders will also be stored in Netlify Form submissions if deployed on Netlify
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harshika Food Corner</title>
+<link rel="stylesheet" href="style.css">
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<style>
+body{font-family:sans-serif;margin:0;padding:0;background:#fffaf4;color:#222}
+header{background:#ff7043;color:#fff;padding:20px;text-align:center}
+h1,h2{margin:0 0 10px 0}
+main{padding:20px}
+section{margin-bottom:30px}
+input,textarea,select,button{display:block;width:100%;margin-bottom:12px;padding:10px;border-radius:8px;border:1px solid #ccc;font-family:inherit}
+button{background:#ff5722;color:#fff;border:none;cursor:pointer;font-weight:600}
+button:hover{opacity:0.9}
+</style>
+</head>
+<body>
+<header>
+<h1>🍴 Harshika Food Corner</h1>
+<p>Homemade meals • Catering • Order & Pay Online</p>
+</header>
+<main>
+<section id="menu">
+<h2>Menu</h2>
+<ul>
+<li>Margherita Pizza - ₹299</li>
+<li>White Sauce Pasta - ₹249</li>
+<li>Cheese Burger - ₹179</li>
+</ul>
+</section>
+<section id="order">
+<h2>Place Your Order & Pay</h2>
+<form id="orderForm" name="order" method="POST" data-netlify="true">
+<input type="hidden" name="form-name" value="order">
+<input type="text" name="name" placeholder="Your Name" required />
+<input type="email" name="email" placeholder="Email" required />
+<input type="tel" name="phone" placeholder="Phone" required />
+<textarea name="address" placeholder="Delivery Address" required></textarea>
+<select name="item" required>
+<option value="Pizza" data-price="299">Margherita Pizza - ₹299</option>
+<option value="Pasta" data-price="249">White Sauce Pasta - ₹249</option>
+<option value="Burger" data-price="179">Cheese Burger - ₹179</option>
+</select>
+<input type="number" name="quantity" value="1" min="1" required />
+<button type="submit">Pay & Order</button>
+</form>
+</section>
+</main>
+<script>
+document.getElementById('orderForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  const form = e.target;
+  const item = form.item.value;
+  const price = parseInt(form.item.selectedOptions[0].dataset.price);
+  const quantity = parseInt(form.quantity.value);
+  const totalAmount = price * quantity * 100; // paise
+  const options={
+    key: "YOUR_RAZORPAY_KEY_ID", // Replace with your Razorpay Key ID
+    amount: totalAmount,
+    currency: "INR",
+    name: "Harshika Food Corner",
+    description: `Order: ${item} x${quantity}`,
+    handler: function(response){
+      alert(`Payment Successful! Payment ID: ${response.razorpay_payment_id}`);
+      form.submit(); // submits to Netlify form if deployed there
+      form.reset();
+    },
+    prefill:{
+      name: form.name.value,
+      email: form.email.value,
+      contact: form.phone.value
+    }
+  };
+  const rzp = new Razorpay(options);
+  rzp.open();
+});
+</script>
+</body>
+</html>
